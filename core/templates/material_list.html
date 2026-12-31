@@ -1,0 +1,254 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raw Material Management</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 35px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f7f5ef, #e2f2eb);
+            color: #073f3d;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 { color: #073f3d; margin-bottom: 8px; }
+        .subtitle { color: #66847b; }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .summary {
+            background: linear-gradient(120deg, #073f3d, #087f78);
+            color: white;
+            padding: 25px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px #073f3d22;
+        }
+
+        .summary h2 {
+            font-size: 32px;
+            margin: 8px 0;
+            color: #d9f5eb;
+        }
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px #073f3d15;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #073f3d;
+            color: white;
+            padding: 16px;
+            text-align: left;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #e5eee9;
+        }
+
+        tr:hover td { background: #f0faf5; }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #ffffff;
+            color: #087f78;
+            border: 1px solid #b6ebd8;
+        }
+
+        .add-btn {
+            background: linear-gradient(120deg, #087f78, #20bfa5);
+            color: white;
+        }
+
+        .edit-btn { background: #e4f4ec; color: #087f78; }
+        .delete-btn { background: #fff0e9; color: #bd593c; }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .in-stock {
+            background: #e1f5e9;
+            color: #087f52;
+        }
+
+        .low-stock {
+            background: #fff4d6;
+            color: #946200;
+        }
+
+        .critical-stock {
+            background: #ffe4d6;
+            color: #bd593c;
+        }
+
+        .out-stock {
+            background: #fce1e5;
+            color: #b4233c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #66847b;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        @media(max-width: 600px) {
+            body { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Raw Material Inventory</h1>
+            <p class="subtitle">
+                Manage materials, quantities and stock availability.
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <a href="{% url 'dashboard' %}" class="btn back-btn">
+                ← Back to Dashboard
+            </a>
+
+            <a href="{% url 'material_add' %}" class="btn add-btn">
+                + Add Material
+            </a>
+        </div>
+    </div>
+
+    <div class="summary">
+        <p>Total Registered Materials</p>
+        <h2>{{ materials.count }}</h2>
+        <p>Raw material inventory overview</p>
+    </div>
+
+    <div class="table-card">
+        <h2>Material Details</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Material ID</th>
+                    <th>Material Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Minimum Stock</th>
+                    <th>Unit Price</th>
+                    <th>Stock Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>{{ material.material_id }}</td>
+                    <td>{{ material.material_name }}</td>
+                    <td>{{ material.get_category_display }}</td>
+                    <td>{{ material.quantity }} {{ material.unit }}</td>
+                    <td>{{ material.minimum_stock }} {{ material.unit }}</td>
+                    <td>₹{{ material.unit_price }}</td>
+
+                    <td>
+                        {% if material.stock_status == "Out of Stock" %}
+                            <span class="status out-stock">Out of Stock</span>
+                        {% elif material.stock_status == "Critical Stock" %}
+                            <span class="status critical-stock">Critical Stock</span>
+                        {% elif material.stock_status == "Low Stock" %}
+                            <span class="status low-stock">Low Stock</span>
+                        {% else %}
+                            <span class="status in-stock">In Stock</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'material_edit' material.id %}"
+                               class="btn edit-btn">Edit</a>
+
+                            <a href="{% url 'material_delete' material.id %}"
+                               class="btn delete-btn">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="empty">
+                        No materials registered yet.
+                        Click Add Material to get started.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

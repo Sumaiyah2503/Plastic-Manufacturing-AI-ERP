@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Orders | Plastic ERP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f5;
+            margin: 0;
+            padding: 30px;
+            color: #263b32;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #087f5b;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #087f5b;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .btn:hover {
+            background: #056344;
+        }
+
+        .table-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e5ece8;
+            text-align: left;
+        }
+
+        th {
+            background: #e4f3ec;
+            color: #145c43;
+        }
+
+        tr:hover {
+            background: #f8fbf9;
+        }
+
+        .view-link {
+            color: #087f5b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #66756d;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <div>
+            <h1>Customer Order Management</h1>
+            <p>Manage customer orders and delivery information.</p>
+        </div>
+
+        <a href="{% url 'customer_order_add' %}" class="btn">
+            + Create New Order
+        </a>
+    </div>
+
+    <div class="table-box">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>Order Date</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.customer_phone }}</td>
+                    <td>{{ order.order_date }}</td>
+                    <td>{{ order.expected_delivery_date|default:"Not set" }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>
+                        <a class="view-link"
+                           href="{% url 'customer_order_detail' order.id %}">
+                            View Details
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">
+                        No customer orders available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    <br>
+
+    <a href="{% url 'dashboard' %}" class="btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

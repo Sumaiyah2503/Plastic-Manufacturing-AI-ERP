@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Management | Plastic ERP{% endblock %}
+
+{% block content %}
+
+<style>
+.employee-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.employee-header p {
+    color: #527166;
+    margin-top: 8px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.header-btn {
+    display: inline-block;
+    padding: 11px 18px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.add-btn {
+    background: #087f5b;
+    color: white;
+}
+
+.back-btn {
+    background: white;
+    color: #065f46;
+    border: 1px solid #b9dfcb;
+}
+
+.employee-summary {
+    padding: 24px;
+    margin-bottom: 25px;
+    background: linear-gradient(120deg, #064e3b, #087f5b);
+    border-radius: 14px;
+    color: white;
+}
+
+.summary-label {
+    color: #e0f2e9;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.summary-value {
+    color: white;
+    font-size: 34px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.employee-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px;
+    overflow-x: auto;
+    box-shadow: 0 4px 15px #0000000d;
+}
+
+.table-heading {
+    margin-bottom: 20px;
+}
+
+.table-heading h2 {
+    color: #075c43;
+}
+
+.table-heading p {
+    color: #65786e;
+    margin-top: 8px;
+}
+
+table {
+    min-width: 950px;
+}
+
+th {
+    background: #e4f4ec;
+    color: #174c39;
+}
+
+td {
+    color: #18352b;
+}
+
+.employee-id {
+    color: #087f5b;
+    font-weight: bold;
+}
+
+.employee-name {
+    color: #18352b;
+    font-weight: bold;
+}
+
+.department-tag {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #d9f7e8;
+    color: #075c36;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.action-link {
+    text-decoration: none;
+    font-weight: bold;
+    margin-right: 12px;
+}
+
+.edit-link {
+    color: #087f5b;
+}
+
+.delete-link {
+    color: #c03945;
+}
+
+.empty-message {
+    text-align: center;
+    padding: 30px;
+    color: #65786e;
+}
+
+.footer-note {
+    text-align: center;
+    color: #65786e;
+    margin-top: 20px;
+    font-size: 12px;
+}
+</style>
+
+<div class="employee-header">
+
+    <div>
+        <h1>Employee Management</h1>
+        <p>Manage workforce information and employee records.</p>
+    </div>
+
+    <div class="header-actions">
+
+        <a href="{% url 'dashboard' %}" class="header-btn back-btn">
+            ← Dashboard
+        </a>
+
+        <a href="{% url 'employee_add' %}" class="header-btn add-btn">
+            + Add Employee
+        </a>
+
+    </div>
+
+</div>
+
+<div class="employee-summary">
+
+    <div class="summary-label">TOTAL EMPLOYEES</div>
+
+    <div class="summary-value">
+        {{ employees|length }}
+    </div>
+
+</div>
+
+<div class="employee-card">
+
+    <div class="table-heading">
+        <h2>Employee Directory</h2>
+        <p>View and manage all registered employee details.</p>
+    </div>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for employee in employees %}
+
+            <tr>
+
+                <td class="employee-id">
+                    {{ employee.employee_id }}
+                </td>
+
+                <td class="employee-name">
+                    {{ employee.full_name }}
+                </td>
+
+                <td>
+                    <span class="department-tag">
+                        {{ employee.department }}
+                    </span>
+                </td>
+
+                <td>{{ employee.designation }}</td>
+
+                <td>{{ employee.email }}</td>
+
+                <td>{{ employee.phone }}</td>
+
+                <td>
+                    <a href="{% url 'employee_edit' employee.id %}"
+                       class="action-link edit-link">Edit</a>
+
+                    <a href="{% url 'employee_delete' employee.id %}"
+                       class="action-link delete-link">Delete</a>
+                </td>
+
+            </tr>
+
+            {% empty %}
+
+            <tr>
+                <td colspan="7" class="empty-message">
+                    No employees added yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<div class="footer-note">
+    Plastic Manufacturing ERP Management System
+</div>
+
+{% endblock %}

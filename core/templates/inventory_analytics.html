@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #edf5f1;
+            color: #18352b;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #064e3b, #087f5b);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #e0f2e9;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 11px 18px;
+            background: white;
+            color: #065f46;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .info {
+            background: #dff5e9;
+            border-left: 5px solid #087f5b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 22px;
+            overflow-x: auto;
+        }
+
+        .section h2 {
+            color: #075c43;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #dce9e2;
+        }
+
+        th {
+            background: #e4f4ec;
+            color: #174c39;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .healthy, .low-risk {
+            background: #d9f7e8;
+            color: #075c36;
+        }
+
+        .low, .medium-risk {
+            background: #fff0d5;
+            color: #8a4b08;
+        }
+
+        .high-risk {
+            background: #ffe1e1;
+            color: #a12626;
+        }
+
+        .no-history {
+            background: #e8eaf0;
+            color: #475569;
+        }
+
+        .ai-info {
+            background: #eaf2ff;
+            border-left: 5px solid #4263eb;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #65786e;
+        }
+
+        .ai-heading {
+            color: #3154a4 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>Inventory Intelligence</h1>
+        <p>Inventory analysis and AI-based stock prediction.</p>
+
+        <a href="{% url 'inventory_list' %}" class="back-btn">
+            Back to Inventory
+        </a>
+    </div>
+
+    <!-- PRODUCT STOCK ANALYSIS -->
+
+    <div class="info">
+        <strong>Analysis Period:</strong> Last 30 days.
+        <br>
+        This page analyses recorded stock movements and estimates
+        how long the current stock may last based on recent usage.
+        It is a historical-data estimate, not an ML prediction.
+    </div>
+
+    <div class="section">
+
+        <h2>Product Stock Analysis</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Stock Received</th>
+                    <th>Stock Issued</th>
+                    <th>Daily Usage</th>
+                    <th>Current Stock</th>
+                    <th>Estimated Days Remaining</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in analytics_data %}
+                <tr>
+                    <td>{{ item.product.product_name }}</td>
+                    <td>{{ item.received }}</td>
+                    <td>{{ item.issued }}</td>
+                    <td>{{ item.average_daily_usage }}</td>
+                    <td>{{ item.product.available_quantity }}</td>
+
+                    <td>
+                        {% if item.estimated_days_remaining != None %}
+                            {{ item.estimated_days_remaining }} days
+                        {% else %}
+                            No usage data
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.status == "Healthy Stock" %}
+                            <span class="status healthy">
+                                {{ item.status }}
+                            </span>
+                        {% else %}
+                            <span class="status low">
+                                {{ item.status }}
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">
+                        No inventory analytics available yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+
+    <!-- AI INVENTORY PREDICTION -->
+
+    <div class="section">
+
+        <h2 class="ai-heading">AI Inventory Prediction</h2>
+
+        <div class="ai-info">
+            <strong>AI Analysis:</strong>
+            The system estimates stock levels for the next 7 days
+            using recorded stock issues from the last 30 days.
+            Predictions are estimates based on available movement data,
+            not guaranteed future stock levels.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Current Stock</th>
+                    <th>Average Daily Usage</th>
+                    <th>Predicted Stock (7 Days)</th>
+                    <th>Shortage Risk</th>
+                    <th>AI Recommendation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in predictions %}
+                <tr>
+                    <td>{{ item.product.product_name }}</td>
+                    <td>{{ item.current_stock }}</td>
+                    <td>{{ item.average_daily_usage }}</td>
+                    <td>{{ item.predicted_stock }}</td>
+
+                    <td>
+                        {% if item.risk == "High Risk" %}
+                            <span class="status high-risk">High Risk</span>
+                        {% elif item.risk == "Medium Risk" %}
+                            <span class="status medium-risk">Medium Risk</span>
+                        {% elif item.risk == "Low Risk" %}
+                            <span class="status low-risk">Low Risk</span>
+                        {% else %}
+                            <span class="status no-history">
+                                Insufficient History
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.recommendation }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty">
+                        No AI prediction data available.
+                        Add inventory products and record stock movements.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+
+    <!-- AI DEMAND FORECASTING -->
+
+    <div class="section">
+
+        <h2 class="ai-heading">AI Demand Forecasting</h2>
+
+        <div class="ai-info">
+            <strong>Demand Analysis:</strong>
+            Estimates product demand for the next 7 days
+            using customer orders from the last 30 days.
+            Results depend on the available order history.
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Total Demand (30 Days)</th>
+                    <th>Average Daily Demand</th>
+                    <th>Predicted Demand (7 Days)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in demand_predictions %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.total_demand }}</td>
+                    <td>{{ item.average_daily_demand }}</td>
+                    <td>{{ item.predicted_demand }}</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="empty">
+                        No customer order history available for forecasting.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+<!-- AI PRODUCTION PREDICTION -->
+
+<div class="section">
+
+    <h2 class="ai-heading">AI Production Prediction</h2>
+
+    <div class="ai-info">
+        <strong>Production Analysis:</strong>
+        Estimates the additional production quantity required
+        by comparing recent customer demand with completed production
+        during the last 30 days.
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Total Demand (30 Days)</th>
+                <th>Total Produced (30 Days)</th>
+                <th>Estimated Production Required</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in production_predictions %}
+            <tr>
+                <td>{{ item.product_name }}</td>
+                <td>{{ item.total_demand }}</td>
+                <td>{{ item.total_produced }}</td>
+                <td>{{ item.estimated_production }}</td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="4" class="empty">
+                    No production prediction data available.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+
+<!-- AI Business Insights -->
+<div class="section">
+    <h2>AI Business Insights</h2>
+
+    {% if business_insights %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Insight</th>
+                    <th>Product</th>
+                    <th>Recommendation</th>
+                    <th>Priority</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in business_insights %}
+                <tr>
+                    <td>{{ item.title }}</td>
+                    <td>{{ item.product }}</td>
+                    <td>{{ item.message }}</td>
+                    <td>{{ item.priority }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No business insights available.</p>
+    {% endif %}
+</div>
+</body>
+</html>

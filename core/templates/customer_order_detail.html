@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details | Plastic ERP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f5;
+            padding: 30px;
+            color: #263b32;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        h1, h2 {
+            color: #087f5b;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .detail-item {
+            background: #f3f8f5;
+            padding: 15px;
+            border-radius: 7px;
+        }
+
+        .detail-item strong {
+            display: block;
+            margin-bottom: 7px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #087f5b;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin: 5px 8px 5px 0;
+            border: none;
+            cursor: pointer;
+        }
+
+        .edit-btn {
+            background: #2563a6;
+        }
+
+        .delete-btn {
+            background: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e5ece8;
+            text-align: left;
+        }
+
+        th {
+            background: #e4f3ec;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 19px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Customer Order Details</h1>
+
+    <div class="card">
+
+        <h2>Customer Information</h2>
+
+        <div class="details">
+
+            <div class="detail-item">
+                <strong>Order ID</strong>
+                {{ order.order_id }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Customer Name</strong>
+                {{ order.customer_name }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Email</strong>
+                {{ order.customer_email|default:"Not provided" }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Phone</strong>
+                {{ order.customer_phone }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Order Date</strong>
+                {{ order.order_date }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Expected Delivery</strong>
+                {{ order.expected_delivery_date|default:"Not set" }}
+            </div>
+
+            <div class="detail-item">
+                <strong>Status</strong>
+                {{ order.status }}
+            </div>
+
+        </div>
+
+        {% if order.remarks %}
+            <p><strong>Remarks:</strong> {{ order.remarks }}</p>
+        {% endif %}
+
+        <div class="action-buttons">
+
+            <a href="{% url 'customer_order_edit' order.id %}"
+               class="btn edit-btn">
+                Edit Order
+            </a>
+
+            <a href="{% url 'customer_order_delete' order.id %}"
+               class="btn delete-btn">
+                Delete Order
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Ordered Products</h2>
+
+        <a href="{% url 'order_item_add' order.id %}" class="btn">
+            + Add Product
+        </a>
+
+        <br><br>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.product.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.unit_price }}</td>
+                        <td>₹{{ item.total_price }}</td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">
+                            No products added to this order yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="total">
+            Order Total: ₹{{ order.order_total|default:"0.00" }}
+        </div>
+
+    </div>
+
+    <a href="{% url 'customer_order_list' %}" class="btn">
+        Back to Orders
+    </a>
+
+    <a href="{% url 'dashboard' %}" class="btn">
+        Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

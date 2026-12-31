@@ -1,0 +1,240 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Management | Plastic ERP</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        .production-container {
+            padding: 35px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef8f4, #d9f5eb);
+        }
+
+        .production-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .production-header h1 {
+            color: #073f3d;
+            font-size: 30px;
+        }
+
+        .production-header p {
+            color: #58736d;
+            margin-top: 7px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .add-production,
+        .back-dashboard {
+            padding: 13px 22px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .add-production {
+            background: linear-gradient(135deg, #087f78, #20bfa5);
+            color: white;
+        }
+
+        .back-dashboard {
+            background: white;
+            color: #087f78;
+            border: 1px solid #b6ebd8;
+        }
+
+        .add-production:hover,
+        .back-dashboard:hover {
+            transform: translateY(-2px);
+        }
+
+        .production-card {
+            background: rgba(255,255,255,0.92);
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(7,63,61,0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th {
+            background: #073f3d;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e0eee8;
+            color: #345b53;
+        }
+
+        tr:hover td {
+            background: #f0faf6;
+        }
+
+        .status {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .planned {
+            background: #fff0d8;
+            color: #a66a12;
+        }
+
+        .in-progress {
+            background: #dcecff;
+            color: #245b9b;
+        }
+
+        .completed {
+            background: #d9f5e8;
+            color: #08744d;
+        }
+
+        .cancelled {
+            background: #ffe2e2;
+            color: #a52d2d;
+        }
+
+        .action-link {
+            text-decoration: none;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .edit-link {
+            color: #087f78;
+        }
+
+        .delete-link {
+            color: #c34b4b;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #78918a;
+        }
+
+        @media(max-width: 700px) {
+            .production-container {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="production-container">
+
+    <div class="production-header">
+        <div>
+            <h1>Production Management</h1>
+            <p>Monitor manufacturing activities and production records.</p>
+        </div>
+
+        <div class="header-actions">
+
+            <a href="{% url 'dashboard' %}" class="back-dashboard">
+                ← Back to Dashboard
+            </a>
+
+            <a href="{% url 'production_add' %}" class="add-production">
+                + Add Production
+            </a>
+
+        </div>
+    </div>
+
+    <div class="production-card">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Production ID</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th>Raw Material</th>
+                    <th>Material Used</th>
+                    <th>Production Qty</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for production in productions %}
+                <tr>
+                    <td>{{ production.production_id }}</td>
+                    <td>{{ production.product_name }}</td>
+                    <td>{{ production.product_category }}</td>
+                    <td>{{ production.raw_material.material_name }}</td>
+                    <td>
+                        {{ production.material_quantity_used }}
+                        {{ production.raw_material.unit }}
+                    </td>
+                    <td>{{ production.production_quantity }}</td>
+                    <td>{{ production.production_date|date:"d M Y" }}</td>
+                    <td>
+                        <span class="status
+                            {% if production.status == 'Planned' %}planned
+                            {% elif production.status == 'In Progress' %}in-progress
+                            {% elif production.status == 'Completed' %}completed
+                            {% else %}cancelled{% endif %}">
+                            {{ production.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'production_edit' production.id %}"
+                           class="action-link edit-link">Edit</a>
+
+                        <a href="{% url 'production_delete' production.id %}"
+                           class="action-link delete-link">Delete</a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="empty-message">
+                        No production records available.
+                        Click Add Production to create your first record.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

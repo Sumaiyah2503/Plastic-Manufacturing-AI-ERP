@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Plastic ERP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f7f5;
+            margin: 0;
+            padding: 30px;
+            color: #263b32;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            color: #087f5b;
+        }
+
+        .order-info {
+            background: #e4f3ec;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 18px 0 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd8d1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        button {
+            background: #087f5b;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 22px;
+        }
+
+        .back-link {
+            color: #087f5b;
+            text-decoration: none;
+            margin-left: 12px;
+        }
+
+        .errorlist {
+            color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ title }}</h1>
+
+    <div class="order-info">
+        <strong>Order ID:</strong> {{ order.order_id }}<br>
+        <strong>Customer:</strong> {{ order.customer_name }}
+    </div>
+
+    <p>Select a finished product and enter its quantity and unit price.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+
+            {{ field }}
+
+            {{ field.errors }}
+        {% endfor %}
+
+        <button type="submit">Add Product</button>
+
+        <a href="{% url 'customer_order_detail' order.id %}" class="back-link">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+</body>
+</html>

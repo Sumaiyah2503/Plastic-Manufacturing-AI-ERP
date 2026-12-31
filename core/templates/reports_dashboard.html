@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Reports Dashboard | Plastic ERP</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px;
+    font-family: Arial, sans-serif;
+    background: #edf5f1;
+    color: #18352b;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 32px;
+    color: #064e3b;
+}
+
+.subtitle {
+    color: #527166;
+    margin-top: 10px;
+}
+
+.section {
+    margin-top: 35px;
+}
+
+.section h2 {
+    color: #075c43;
+    margin-bottom: 18px;
+}
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+}
+
+.card, .summary, .chart-box {
+    background: white;
+    border: 1px solid #e0ebe5;
+    border-radius: 15px;
+    padding: 23px;
+    box-shadow: 0 4px 15px #0000000d;
+    transition: 0.3s ease;
+}
+
+.card:hover, .chart-box:hover {
+    transform: translateY(-3px);
+    border-color: #a8d9c2;
+    box-shadow: 0 7px 20px rgba(8, 127, 91, 0.10);
+}
+
+.card h3 {
+    color: #527166;
+    font-size: 14px;
+    margin: 0 0 15px;
+}
+
+.value {
+    font-size: 30px;
+    font-weight: bold;
+    color: #087f5b;
+}
+
+.summary p {
+    padding: 14px 0;
+    border-bottom: 1px solid #dce9e2;
+    color: #36594a;
+    line-height: 1.6;
+}
+
+.summary p:last-child {
+    border: none;
+}
+
+.chart-box p {
+    color: #527166;
+}
+
+.chart-container {
+    position: relative;
+    height: 380px;
+    width: 100%;
+}
+
+.chart-note {
+    color: #65786e !important;
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+.ai-status {
+    display: inline-block;
+    padding: 9px 15px;
+    border: 1px solid #a8d9c2;
+    border-radius: 30px;
+    color: #075c43;
+    background: #d9f7e8;
+    font-size: 12px;
+    font-weight: bold;
+    margin: 18px 0 25px;
+}
+
+/* AI TRANSFORMATION SECTION */
+
+.transformation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.transform-card {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #dce9e2;
+    box-shadow: 0 4px 15px #0000000d;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.transform-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(8, 127, 91, 0.12);
+}
+
+.transform-icon {
+    font-size: 38px;
+    margin-bottom: 12px;
+}
+
+.transform-card h3 {
+    color: #075c43;
+    margin-bottom: 22px;
+}
+
+.problem {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px 10px;
+    margin: 10px 0;
+    border-radius: 9px;
+    background: #fff1e8;
+    color: #8a4b08;
+    font-size: 13px;
+}
+
+.after .problem {
+    background: #d9f7e8;
+    color: #075c36;
+}
+
+.solution-item {
+    padding: 13px 8px;
+    margin: 10px 0;
+    background: #e4f4ec;
+    color: #075c43;
+    border-radius: 9px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.transform-card p {
+    color: #527166;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+/* MANUFACTURING IMPACT SECTION */
+
+.impact-section {
+    margin-top: 35px;
+}
+
+.impact-section h2 {
+    color: #075c43;
+    margin-bottom: 22px;
+}
+
+.impact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.impact-card {
+    background: white;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #dce9e2;
+    box-shadow: 0 4px 15px #0000000d;
+    transition: 0.3s;
+}
+
+.impact-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(8, 127, 91, 0.12);
+}
+
+.impact-card h3 {
+    color: #527166;
+    font-size: 15px;
+}
+
+.impact-card strong {
+    display: block;
+    color: #087f5b;
+    font-size: 28px;
+    margin: 15px 0;
+}
+
+.impact-card p {
+    color: #527166;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* BACK LINK */
+
+.back-link {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 12px 20px;
+    background: #087f5b;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.back-link:hover {
+    background: #064e3b;
+    box-shadow: 0 4px 12px rgba(8, 127, 91, 0.2);
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 16px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Business Intelligence Center</h1>
+
+    <p class="subtitle">
+        Plastic Manufacturing ERP — Smart Business Analytics
+    </p>
+
+    <div class="ai-status">
+        ● AI ANALYTICS SYSTEM
+    </div>
+
+    <!-- BUSINESS OVERVIEW -->
+
+    <div class="report-grid">
+
+        <div class="card">
+            <h3>Total Employees</h3>
+            <div class="value">{{ total_employees }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Raw Materials</h3>
+            <div class="value">{{ total_materials }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Production Records</h3>
+            <div class="value">{{ total_production }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed Production Records</h3>
+            <div class="value">{{ completed_production }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Inventory Products</h3>
+            <div class="value">{{ total_inventory_products }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Finished Stock</h3>
+            <div class="value">{{ total_stock }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Total Customer Orders</h3>
+            <div class="value">{{ total_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Pending Orders</h3>
+            <div class="value">{{ pending_orders }}</div>
+        </div>
+
+        <div class="card">
+            <h3>Completed Orders</h3>
+            <div class="value">{{ completed_orders }}</div>
+        </div>
+
+    </div>
+
+    <!-- ORDER VALUE -->
+
+    <div class="section">
+
+        <h2>Order Value Summary</h2>
+
+        <div class="summary">
+
+            <p>
+                <strong>Total Order Value:</strong>
+                ₹{{ total_order_value|floatformat:2 }}
+            </p>
+
+            <p>
+                This represents the value of customer orders recorded
+                in the system. It does not represent confirmed payments.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- AI COST COMPARISON -->
+
+    <div class="section">
+
+        <h2>AI Business Impact & Cost Savings</h2>
+
+        <div class="chart-box">
+
+            <p>
+                Estimated business cost comparison:
+                Before AI vs With AI
+            </p>
+
+            <div class="chart-container">
+                <canvas id="costSavingsChart"></canvas>
+            </div>
+
+            <p class="chart-note">
+                Note: Values are simulated estimates in Indian Rupees (₹).
+                They are not verified company savings.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- AI TRANSFORMATION -->
+
+    <div class="section">
+
+        <h2>How AI Transforms Plastic Manufacturing</h2>
+
+        <div class="transformation-grid">
+
+            <div class="transform-card before">
+
+                <div class="transform-icon">⚠️</div>
+                <h3>BEFORE AI</h3>
+
+                <div class="problem">
+                    <span>📦 Excess Stock</span>
+                    <strong>₹50,000</strong>
+                </div>
+
+                <div class="problem">
+                    <span>📉 Stock Shortage</span>
+                    <strong>₹40,000</strong>
+                </div>
+
+                <div class="problem">
+                    <span>💰 Inventory Cost</span>
+                    <strong>₹90,000</strong>
+                </div>
+
+                <p>Manual planning and unexpected inventory problems</p>
+
+            </div>
+
+            <div class="transform-card solution">
+
+                <div class="transform-icon">🤖</div>
+                <h3>OUR AI SOLUTION</h3>
+
+                <div class="solution-item">📊 AI Inventory Prediction</div>
+                <div class="solution-item">📈 AI Demand Forecasting</div>
+                <div class="solution-item">🏭 AI Production Prediction</div>
+                <div class="solution-item">💡 AI Business Insights</div>
+
+                <p>Predictive analytics for smarter decisions</p>
+
+            </div>
+
+            <div class="transform-card after">
+
+                <div class="transform-icon">✅</div>
+                <h3>WITH AI</h3>
+
+                <div class="problem">
+                    <span>📦 Excess Stock</span>
+                    <strong>₹30,000</strong>
+                </div>
+
+                <div class="problem">
+                    <span>📉 Stock Shortage</span>
+                    <strong>₹20,000</strong>
+                </div>
+
+                <div class="problem">
+                    <span>💰 Inventory Cost</span>
+                    <strong>₹50,000</strong>
+                </div>
+
+                <p>Better forecasting and inventory planning</p>
+
+            </div>
+
+        </div>
+
+        <p class="chart-note">
+            Illustrative simulated estimates only.
+            These figures do not represent verified company savings.
+        </p>
+
+    </div>
+
+    <!-- MANUFACTURING IMPACT DASHBOARD -->
+
+    <section class="impact-section">
+
+        <h2>🏭 Manufacturing Impact Dashboard</h2>
+
+        <div class="impact-grid">
+
+            <div class="impact-card">
+                <h3>⚠️ Low Stock Materials</h3>
+                <strong>{{ low_stock_materials }}</strong>
+                <p>Materials requiring stock attention</p>
+            </div>
+
+            <div class="impact-card">
+                <h3>💰 Raw Material Value</h3>
+                <strong>₹{{ total_material_value|floatformat:2 }}</strong>
+                <p>Current recorded raw material stock value</p>
+            </div>
+
+            <div class="impact-card">
+                <h3>📥 Stock Received</h3>
+                <strong>{{ total_stock_received }}</strong>
+                <p>Total recorded finished-product units received</p>
+            </div>
+
+            <div class="impact-card">
+                <h3>📤 Stock Issued</h3>
+                <strong>{{ total_stock_issued }}</strong>
+                <p>Total recorded finished-product units issued</p>
+            </div>
+
+            <div class="impact-card">
+                <h3>🏭 Completed Production</h3>
+                <strong>{{ total_production_quantity }}</strong>
+                <p>Total units in completed production records</p>
+            </div>
+
+        </div>
+
+        <p class="chart-note">
+            Figures are calculated from the ERP database.
+            Raw material quantities are not combined because
+            materials may use different units such as kg, litres and pieces.
+        </p>
+
+    </section>
+
+    <!-- BACK TO DASHBOARD -->
+
+    <a href="/" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+<!-- CHART SCRIPT -->
+
+<script>
+
+const chartElement = document.getElementById('costSavingsChart');
+
+new Chart(chartElement, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: {{ cost_labels|safe }},
+
+        datasets: [
+
+            {
+                label: 'Before AI',
+                data: {{ before_ai_cost|safe }},
+                backgroundColor: 'rgba(255, 160, 122, 0.85)',
+                borderColor: '#e58b68',
+                borderWidth: 1,
+                borderRadius: 8
+            },
+
+            {
+                label: 'With AI',
+                data: {{ after_ai_cost|safe }},
+                backgroundColor: 'rgba(8, 127, 91, 0.80)',
+                borderColor: '#087f5b',
+                borderWidth: 1,
+                borderRadius: 8
+            }
+
+        ]
+
+    },
+
+    options: {
+
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: {
+            duration: 1600,
+            easing: 'easeOutQuart'
+        },
+
+        plugins: {
+
+            legend: {
+                labels: {
+                    color: '#18352b',
+                    font: {
+                        weight: 'bold'
+                    }
+                }
+            },
+
+            tooltip: {
+                callbacks: {
+
+                    label: function(context) {
+                        return context.dataset.label + ': ₹' +
+                            context.parsed.y.toLocaleString('en-IN');
+                    }
+
+                }
+            }
+
+        },
+
+        scales: {
+
+            x: {
+                ticks: {
+                    color: '#36594a'
+                },
+                grid: {
+                    color: 'rgba(8, 127, 91, 0.08)'
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+
+                ticks: {
+                    color: '#36594a',
+                    callback: function(value) {
+                        return '₹' + value.toLocaleString('en-IN');
+                    }
+                },
+
+                grid: {
+                    color: 'rgba(8, 127, 91, 0.10)'
+                }
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>

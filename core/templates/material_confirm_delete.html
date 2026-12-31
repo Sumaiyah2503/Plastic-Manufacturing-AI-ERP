@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Material</title>
+
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f7f5ef, #e2f2eb);
+            color: #073f3d;
+        }
+
+        .delete-card {
+            max-width: 480px;
+            margin: 100px auto;
+            padding: 35px;
+            text-align: center;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 15px 40px #073f3d20;
+        }
+
+        h1 {
+            color: #bd593c;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        .delete-btn {
+            background: #bd593c;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #e4f4ec;
+            color: #087f78;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="delete-card">
+
+    <h1>Delete Material?</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ material.material_name }}</strong>?
+    </p>
+
+    <p>This action cannot be undone.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit" class="btn delete-btn">
+            Yes, Delete
+        </button>
+
+        <a href="{% url 'material_list' %}"
+           class="btn cancel-btn">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+</body>
+</html>

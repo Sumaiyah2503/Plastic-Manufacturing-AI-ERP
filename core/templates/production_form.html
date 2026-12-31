@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | Plastic ERP</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        .form-container {
+            min-height: 100vh;
+            padding: 35px 20px;
+            background:
+                radial-gradient(circle at top right, #b6ebd8, transparent 40%),
+                linear-gradient(135deg, #eef8f4, #d9f5eb);
+        }
+
+        .form-card {
+            max-width: 850px;
+            margin: 20px auto;
+            padding: 35px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            box-shadow: 0 12px 35px rgba(7,63,61,0.12);
+        }
+
+        .form-heading {
+            margin-bottom: 28px;
+        }
+
+        .form-heading h1 {
+            color: #073f3d;
+            font-size: 28px;
+        }
+
+        .form-heading p {
+            color: #6b8980;
+            margin-top: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .form-group label {
+            color: #174f47;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #c9e4d9;
+            border-radius: 9px;
+            background: #f8fcfa;
+            font-size: 14px;
+            color: #244c44;
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #20bfa5;
+            box-shadow: 0 0 0 3px rgba(32,191,165,0.12);
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 14px;
+            margin-top: 30px;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #087f78, #20bfa5);
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 9px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cancel-btn {
+            background: #edf5f1;
+            color: #315d52;
+            padding: 13px 25px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="form-container">
+
+    <div class="form-card">
+
+        <div class="form-heading">
+            <h1>{{ title }}</h1>
+            <p>Enter the manufacturing and production details below.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-message">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                {% for field in form %}
+                <div class="form-group {% if field.name == 'remarks' %}full-width{% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <span class="error-message">{{ error }}</span>
+                    {% endfor %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">
+                    Save Production
+                </button>
+
+                <a href="{% url 'production_list' %}" class="cancel-btn">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

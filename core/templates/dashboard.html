@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Plastic ERP{% endblock %}
+
+{% block content %}
+
+<div class="header">
+    <h1>AI Plastic Manufacturing Dashboard</h1>
+    <p style="color:#8ca8c5; margin-top:10px;">
+        Smart Manufacturing Management System
+    </p>
+</div>
+
+<div class="report-grid">
+
+    <div class="card">
+        <h3>Total Employees</h3>
+        <div class="value">{{ total_employees }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Raw Materials</h3>
+        <div class="value">{{ total_materials }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Production Records</h3>
+        <div class="value">{{ total_production }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Customer Orders</h3>
+        <div class="value">{{ total_orders }}</div>
+    </div>
+
+</div>
+
+<div class="section">
+
+    <div class="summary">
+
+        <h2 style="color:#43dcff; margin-bottom:15px;">
+            Welcome to Plastic Manufacturing ERP
+        </h2>
+
+        <p>
+            Manage employees, raw materials, inventory,
+            production and customer orders through one
+            integrated management system.
+        </p>
+
+        <p>
+            Use AI-powered inventory analytics to understand
+            stock conditions, predict demand and support
+            better business decisions.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}
